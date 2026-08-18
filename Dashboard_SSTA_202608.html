@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard SSTA – Matriz de Riesgos | INGEURBE</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --green:#8DC63F; --green-dark:#6BA02E; --green-light:#C8E89A;
+  --gray:#58595B; --gray-light:#A0A0A2; --gray-bg:#F4F6F3;
+  --white:#FFFFFF; --red:#E74C3C; --orange:#E67E22; --yellow:#F1C40F;
+  --blue:#2980B9; --text:#2C2C2C; --border:#DDE5D4;
+  --card-shadow:0 2px 8px rgba(0,0,0,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--gray-bg);color:var(--text);font-size:13px;}
+/* HEADER */
+.header{background:var(--white);border-bottom:3px solid var(--green);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,0.08);}
+.logo-area{display:flex;align-items:center;gap:14px;}
+.logo-svg{width:130px;height:50px;}
+.header-title{border-left:2px solid var(--border);padding-left:14px;}
+.header-title h1{font-size:16px;font-weight:700;color:var(--gray);letter-spacing:.5px;}
+.header-title p{font-size:11px;color:var(--gray-light);margin-top:2px;}
+.header-right{display:flex;align-items:center;gap:12px;}
+.badge-date{background:var(--green);color:#fff;font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;}
+/* CONTROLS BAR */
+.controls{background:var(--white);border-bottom:1px solid var(--border);padding:10px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+.ctrl-label{font-size:12px;font-weight:600;color:var(--gray);}
+select{border:1.5px solid var(--border);border-radius:6px;padding:6px 12px;font-size:12px;color:var(--text);background:#fff;cursor:pointer;outline:none;}
+select:focus{border-color:var(--green);}
+.tab-btn{padding:6px 14px;border:1.5px solid var(--border);border-radius:20px;background:#fff;font-size:12px;cursor:pointer;color:var(--gray);font-weight:500;transition:all .2s;}
+.tab-btn.active{background:var(--green);color:#fff;border-color:var(--green);}
+.tab-btn:hover:not(.active){border-color:var(--green);color:var(--green);}
+/* LAYOUT */
+.main{padding:18px 24px;max-width:1600px;margin:0 auto;}
+.section{display:none;}
+.section.active{display:block;}
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px;}
+.kpi-card{background:var(--white);border-radius:10px;padding:14px 16px;box-shadow:var(--card-shadow);border-left:4px solid var(--green);position:relative;overflow:hidden;}
+.kpi-card.red{border-left-color:var(--red);}
+.kpi-card.orange{border-left-color:var(--orange);}
+.kpi-card.yellow{border-left-color:var(--yellow);}
+.kpi-card.blue{border-left-color:var(--blue);}
+.kpi-card.gray{border-left-color:var(--gray-light);}
+.kpi-num{font-size:26px;font-weight:800;color:var(--green);line-height:1;}
+.kpi-card.red .kpi-num{color:var(--red);}
+.kpi-card.orange .kpi-num{color:var(--orange);}
+.kpi-card.yellow .kpi-num{color:#c9a000;}
+.kpi-card.blue .kpi-num{color:var(--blue);}
+.kpi-card.gray .kpi-num{color:var(--gray);}
+.kpi-label{font-size:11px;color:var(--gray-light);margin-top:4px;font-weight:500;line-height:1.3;}
+.kpi-sub{font-size:10px;color:var(--green);margin-top:4px;font-weight:600;}
+/* CHART GRID */
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:18px;}
+.chart-grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:18px;}
+.chart-card{background:var(--white);border-radius:10px;padding:16px;box-shadow:var(--card-shadow);}
+.chart-card h3{font-size:12px;font-weight:700;color:var(--gray);margin-bottom:12px;text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--green-light);padding-bottom:6px;}
+.chart-wrap{position:relative;height:220px;}
+.chart-wrap.tall{height:280px;}
+/* TABLES */
+.table-card{background:var(--white);border-radius:10px;padding:16px;box-shadow:var(--card-shadow);margin-bottom:14px;overflow-x:auto;}
+.table-card h3{font-size:12px;font-weight:700;color:var(--gray);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--green-light);padding-bottom:6px;}
+table{width:100%;border-collapse:collapse;font-size:11.5px;}
+th{background:var(--green);color:#fff;padding:8px 10px;text-align:left;font-weight:600;font-size:11px;}
+td{padding:7px 10px;border-bottom:1px solid #f0f0f0;vertical-align:middle;}
+tr:hover td{background:#f7faf2;}
+tr:nth-child(even) td{background:#FAFCF7;}
+/* BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;}
+.badge-I{background:#E74C3C;color:#fff;}
+.badge-II{background:#E67E22;color:#fff;}
+.badge-III{background:#F1C40F;color:#333;}
+.badge-IV{background:#2ECC71;color:#fff;}
+.badge-inaceptable{background:#E74C3C;color:#fff;}
+.badge-mejorable{background:#E67E22;color:#fff;}
+.badge-aceptable-ctrl{background:#F1C40F;color:#333;}
+.badge-aceptable{background:#2ECC71;color:#fff;}
+.badge-critico{background:#922B21;color:#fff;}
+.badge-alto{background:#E74C3C;color:#fff;}
+.badge-medio{background:#E67E22;color:#fff;}
+.badge-bajo{background:#2ECC71;color:#fff;}
+/* PROGRESS BARS */
+.progress-bar{height:8px;border-radius:4px;background:#eee;overflow:hidden;margin-top:4px;}
+.progress-fill{height:100%;border-radius:4px;background:var(--green);transition:width .4s;}
+.progress-fill.red{background:var(--red);}
+.progress-fill.orange{background:var(--orange);}
+/* IPMP */
+.ipmp-card{background:var(--white);border-radius:10px;padding:16px;box-shadow:var(--card-shadow);margin-bottom:14px;}
+.ipmp-card h3{font-size:12px;font-weight:700;color:var(--gray);margin-bottom:12px;text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--green-light);padding-bottom:6px;}
+.ipmp-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:8px;border-radius:6px;background:#f9fdf5;}
+.ipmp-tipo{flex:1;font-size:11.5px;font-weight:600;color:var(--text);}
+.ipmp-score{font-size:18px;font-weight:800;min-width:50px;text-align:right;}
+.ipmp-bar{flex:2;}
+.score-high{color:var(--red);}
+.score-mid{color:var(--orange);}
+.score-low{color:var(--green-dark);}
+/* SCENARIOS */
+.scenario-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:18px;}
+.scenario-card{border-radius:10px;padding:16px;box-shadow:var(--card-shadow);}
+.scenario-optimista{background:#EBF9E8;border-top:4px solid #27AE60;}
+.scenario-moderado{background:#FFF8E1;border-top:4px solid var(--yellow);}
+.scenario-critico{background:#FDEDEC;border-top:4px solid var(--red);}
+.scenario-card h3{font-size:13px;font-weight:700;margin-bottom:8px;}
+.scenario-optimista h3{color:#1A7A44;}
+.scenario-moderado h3{color:#8E6C00;}
+.scenario-critico h3{color:#922B21;}
+.scenario-card ul{padding-left:16px;font-size:11.5px;line-height:1.7;}
+.scenario-card .impact{margin-top:10px;padding:8px;border-radius:6px;font-size:11px;font-weight:600;}
+.scenario-optimista .impact{background:#D5F5E3;color:#1A7A44;}
+.scenario-moderado .impact{background:#FEF9E7;color:#8E6C00;}
+.scenario-critico .impact{background:#FADBD8;color:#922B21;}
+/* PRIORITY MATRIX */
+.matrix-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.matrix-cell{border-radius:8px;padding:12px;text-align:center;min-height:80px;}
+.cell-critico{background:#FADBD8;border:2px solid var(--red);}
+.cell-alto{background:#FDEBD0;border:2px solid var(--orange);}
+.cell-medio{background:#FEF9E7;border:2px solid var(--yellow);}
+.cell-bajo{background:#EBF9E8;border:2px solid #27AE60;}
+.cell-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.cell-critico .cell-title{color:#922B21;}
+.cell-alto .cell-title{color:#A04000;}
+.cell-medio .cell-title{color:#8E6C00;}
+.cell-bajo .cell-title{color:#1A7A44;}
+.cell-items{font-size:10px;line-height:1.6;color:var(--text);}
+/* RECOMENDACIONES */
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:18px;}
+.rec-card{background:var(--white);border-radius:10px;padding:16px;box-shadow:var(--card-shadow);border-top:3px solid var(--green);}
+.rec-card.urgent{border-top-color:var(--red);}
+.rec-card.medium{border-top-color:var(--orange);}
+.rec-card.indicator{border-top-color:var(--blue);}
+.rec-card h3{font-size:12px;font-weight:700;color:var(--gray);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.rec-card ul{padding-left:16px;font-size:11.5px;line-height:1.8;color:var(--text);}
+.rec-icon{font-size:15px;}
+/* SECTION TITLE */
+.section-title{font-size:15px;font-weight:700;color:var(--gray);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';display:inline-block;width:4px;height:18px;background:var(--green);border-radius:2px;}
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+@media(max-width:800px){.two-col{grid-template-columns:1fr;}.chart-grid{grid-template-columns:1fr;}}
+.full-width{grid-column:1/-1;}
+/* INFO BOX */
+.info-box{background:#EBF5FB;border-left:4px solid var(--blue);border-radius:6px;padding:12px 14px;font-size:11.5px;line-height:1.7;margin-bottom:14px;color:#1A5276;}
+.info-box strong{color:#1A3A5C;}
+/* FOOTER */
+.footer{text-align:center;padding:16px;font-size:11px;color:var(--gray-light);border-top:1px solid var(--border);margin-top:24px;}
+</style>
+</head>
+<body>
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-area">
+    <svg class="logo-svg" viewBox="0 0 200 70" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="52" cy="22" rx="8" ry="8" fill="#8DC63F"/>
+      <path d="M20 50 Q45 15 80 35 Q95 42 90 55" stroke="#8DC63F" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <text x="95" y="36" font-family="Arial" font-size="22" font-weight="700" fill="#58595B">inge</text>
+      <text x="138" y="36" font-family="Arial" font-size="22" font-weight="700" fill="#8DC63F">urbe</text>
+      <text x="95" y="52" font-family="Arial" font-size="9" fill="#A0A0A2" font-style="italic">Inspiración que construye</text>
+    </svg>
+    <div class="header-title">
+      <h1>Dashboard SSTA — Análisis Predictivo de Riesgos</h1>
+      <p>Matrices GTC 45 | 11 Proyectos | Análisis Predictivo IPMP | Agosto 2026</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge-date">Agosto 2026</span>
+  </div>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <span class="ctrl-label">PROYECTO:</span>
+  <select id="proyectoSelect" onchange="changeProject()">
+    <option value="GLOBAL">🌐 TODOS LOS PROYECTOS (GLOBAL)</option>
+  </select>
+  <span class="ctrl-label" style="margin-left:16px;">MÓDULO:</span>
+  <button class="tab-btn active" onclick="showTab('resumen')">📊 Resumen</button>
+  <button class="tab-btn" onclick="showTab('peligros')">⚠️ Peligros y Riesgos</button>
+  <button class="tab-btn" onclick="showTab('ipmp')">🎯 IPMP Predictivo</button>
+  <button class="tab-btn" onclick="showTab('escenarios')">🔭 Escenarios</button>
+  <button class="tab-btn" onclick="showTab('priorizacion')">📋 Priorización</button>
+  <button class="tab-btn" onclick="showTab('recomendaciones')">💡 Recomendaciones</button>
+  <button class="tab-btn" onclick="showTab('accidentalidad')">🩺 Accidentalidad</button>
+</div>
+
+<div class="main">
+<!-- ===================== RESUMEN ===================== -->
+<div id="tab-resumen" class="section active">
+  <div class="section-title" id="title-resumen">Vista General — Todos los Proyectos</div>
+  <div class="kpi-grid" id="kpi-grid"></div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Distribución de Peligros por Tipología</h3>
+      <div class="chart-wrap"><canvas id="chart-tipos-pie"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Nivel de Aceptabilidad del Riesgo</h3>
+      <div class="chart-wrap"><canvas id="chart-acep-bar"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Distribución NR — Nivel de Riesgo GTC 45</h3>
+      <div class="chart-wrap"><canvas id="chart-nr-dist"></canvas></div>
+    </div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Riesgos Críticos e Inaceptables por Proyecto</h3>
+      <div class="chart-wrap tall"><canvas id="chart-proj-compare"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Top 8 Actividades con Mayor Exposición</h3>
+      <div class="chart-wrap tall"><canvas id="chart-actividades"></canvas></div>
+    </div>
+  </div>
+  <div class="table-card">
+    <h3>Resumen Ejecutivo por Proyecto</h3>
+    <table>
+      <thead><tr>
+        <th>Proyecto</th><th>Total Riesgos</th><th>Inaceptable (NR-I)</th>
+        <th>Mejorable (NR-III)</th><th>Aceptable c/Ctrl (NR-II)</th>
+        <th>% Críticos</th><th>NR Promedio</th><th>Estado</th>
+      </tr></thead>
+      <tbody id="tabla-resumen-proyectos"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===================== PELIGROS ===================== -->
+<div id="tab-peligros" class="section">
+  <div class="section-title" id="title-peligros">Análisis de Peligros y Riesgos</div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Frecuencia de Peligros por Tipología</h3>
+      <div class="chart-wrap tall"><canvas id="chart-tipos-bar"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Análisis de Pareto 80/20 — Peligros</h3>
+      <div class="chart-wrap tall"><canvas id="chart-pareto"></canvas></div>
+    </div>
+  </div>
+  <div class="table-card">
+    <h3>Ranking de los 10 Peligros Más Recurrentes</h3>
+    <table>
+      <thead><tr>
+        <th>#</th><th>Descripción del Peligro</th><th>Tipología</th>
+        <th>Frecuencia</th><th>% del Total</th><th>Proyectos</th>
+      </tr></thead>
+      <tbody id="tabla-top-peligros"></tbody>
+    </table>
+  </div>
+  <div class="table-card">
+    <h3>Ranking de los 10 Riesgos Más Críticos (Mayor NR)</h3>
+    <table>
+      <thead><tr>
+        <th>#</th><th>Tipología</th><th>NR Promedio</th><th>NR Máx</th>
+        <th>Nivel</th><th>Inaceptables</th><th>Freq. Accidentes</th>
+      </tr></thead>
+      <tbody id="tabla-top-riesgos"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===================== IPMP ===================== -->
+<div id="tab-ipmp" class="section">
+  <div class="section-title" id="title-ipmp">Índice Predictivo de Materialización de Peligros (IPMP)</div>
+  <div class="info-box">
+    <strong>Metodología IPMP:</strong> El Índice Predictivo de Materialización de Peligros integra variables cuantitativas de la GTC 45 con datos históricos de accidentalidad para estimar la probabilidad de que un peligro se materialice en un accidente o incidente. <br>
+    <strong>Fórmula:</strong> IPMP = 0.30 × (NR_avg/1000) + 0.20 × (Freq_peligro) + 0.20 × (Repetición_proyectos) + 0.20 × (Factor_accidentalidad) + 0.10 × (Ausencia_controles)<br>
+    <strong>Interpretación:</strong> IPMP ≥ 0.40 = Crítico (intervención inmediata) | 0.25–0.39 = Alto | 0.15–0.24 = Medio | &lt;0.15 = Bajo
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>IPMP por Tipología de Peligro</h3>
+      <div class="chart-wrap tall"><canvas id="chart-ipmp-bar"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Variables del IPMP — Radar de Factores de Riesgo</h3>
+      <div class="chart-wrap tall"><canvas id="chart-ipmp-radar"></canvas></div>
+    </div>
+  </div>
+  <div id="ipmp-detail-cards"></div>
+</div>
+
+<!-- ===================== ESCENARIOS ===================== -->
+<div id="tab-escenarios" class="section">
+  <div class="section-title">Escenarios Prospectivos de Materialización de Peligros</div>
+  <div class="scenario-grid" id="scenario-grid"></div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Proyección de Accidentalidad — Tres Escenarios (2026–2027)</h3>
+      <div class="chart-wrap tall"><canvas id="chart-escenarios-line"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Impacto Estimado por Tipología en Escenario Crítico</h3>
+      <div class="chart-wrap tall"><canvas id="chart-escenarios-bar"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PRIORIZACION ===================== -->
+<div id="tab-priorizacion" class="section">
+  <div class="section-title">Matriz de Priorización de Peligros</div>
+  <div class="info-box">
+    Clasificación de peligros según probabilidad de materialización × impacto potencial. Cuadrante generado mediante cruce de IPMP con nivel de consecuencia NR-GTC45 y datos de accidentalidad histórica.
+  </div>
+  <div id="priorizacion-content"></div>
+  <div class="table-card" style="margin-top:14px;">
+    <h3>Tabla Maestra de Priorización — Todos los Peligros</h3>
+    <table>
+      <thead><tr>
+        <th>Tipología</th><th>IPMP</th><th>Prob. Materialización</th>
+        <th>Impacto Potencial</th><th>Criticidad</th>
+        <th>Capacidad Control</th><th>Prioridad Intervención</th>
+      </tr></thead>
+      <tbody id="tabla-priorizacion"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===================== RECOMENDACIONES ===================== -->
+<div id="tab-recomendaciones" class="section">
+  <div class="section-title">Recomendaciones Estratégicas SSTA</div>
+  <div id="rec-content"></div>
+  <div class="table-card" style="margin-top:14px;">
+    <h3>Propuesta de Indicadores para Power BI</h3>
+    <table>
+      <thead><tr>
+        <th>Indicador</th><th>Fórmula</th><th>Frecuencia</th><th>Meta</th><th>Fuente</th>
+      </tr></thead>
+      <tbody id="tabla-indicadores"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===================== ACCIDENTALIDAD ===================== -->
+<div id="tab-accidentalidad" class="section">
+  <div class="section-title">Caracterización de Accidentalidad 2023–2026</div>
+  <div class="kpi-grid" id="kpi-acc"></div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Accidentes por Año</h3>
+      <div class="chart-wrap"><canvas id="chart-acc-año"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Distribución por Gravedad</h3>
+      <div class="chart-wrap"><canvas id="chart-acc-gravedad"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Clasificación de Peligro en Accidentes</h3>
+      <div class="chart-wrap"><canvas id="chart-acc-tipo"></canvas></div>
+    </div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Accidentes por Mes (Distribución Estacional)</h3>
+      <div class="chart-wrap"><canvas id="chart-acc-mes"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Accidentes por Gerencia / Área</h3>
+      <div class="chart-wrap"><canvas id="chart-acc-gerencia"></canvas></div>
+    </div>
+  </div>
+  <div class="table-card">
+    <h3>Resumen de Accidentalidad por Proyecto Ingeurbe</h3>
+    <table>
+      <thead><tr>
+        <th>Proyecto</th><th>Accidentes</th><th>Días Perdidos</th>
+        <th>Tipo Peligro Predominante</th><th>Tendencia</th>
+      </tr></thead>
+      <tbody id="tabla-acc-proyectos"></tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="footer">
+  INGEURBE PDS S.A.S | Dashboard SSTA – Análisis Predictivo de Riesgos GTC 45 |
+  Desarrollado: Agosto 2026 | — </div>
+
+
+<script>
+// ===================== DATOS EMBEBIDOS =====================
+const DATA = {
+  projects: ["CORTTEZA", "MADERO", "NOVO CANDELARIA"],
+  total_risks: 3530,
+  total_accidents: 0,
+  total_dias_incapacidad: 0,
+  global_tipos: {
+    "CONDICIONES DE SEGURIDAD": 1118,
+    "BIOMECÁNICO": 610,
+    "FÍSICO": 601,
+    "PSICOSOCIAL": 377,
+    "QUÍMICO": 370,
+    "BIOLÓGICO": 285,
+    "FENÓMENOS NATURALES": 169
+},
+  global_acep: {
+    "ACEPTABLE CON CONTROLES": 2284,
+    "MEJORABLE": 1193,
+    "ACEPTABLE": 52,
+    "NO ACEPTABLE": 1
+},
+  global_nr_dist: {
+    "II": 2284,
+    "III": 1193,
+    "IV": 52,
+    "I": 1
+},
+  global_ipmp: {
+    "CONDICIONES DE SEGURIDAD": {
+        "ipmp": 0.401,
+        "avg_nr": 359.1,
+        "freq": 31.7,
+        "n_risks": 1118,
+        "n_projs": 3,
+        "acc_cnt": 0,
+        "inaceptable": 1
+    },
+    "BIOMECÁNICO": {
+        "ipmp": 0.328,
+        "avg_nr": 210.7,
+        "freq": 17.3,
+        "n_risks": 610,
+        "n_projs": 3,
+        "acc_cnt": 0,
+        "inaceptable": 0
+    },
+    "FÍSICO": {
+        "ipmp": 0.319,
+        "avg_nr": 184.4,
+        "freq": 17.0,
+        "n_risks": 601,
+        "n_projs": 3,
+        "acc_cnt": 0,
+        "inaceptable": 0
+    },
+    "FENÓMENOS NATURALES": {
+        "ipmp": 0.302,
+        "avg_nr": 209.5,
+        "freq": 4.8,
+        "n_risks": 169,
+        "n_projs": 3,
+        "acc_cnt": 0,
+        "inaceptable": 0
+    },
+    "QUÍMICO": {
+        "ipmp": 0.29,
+        "avg_nr": 131.5,
+        "freq": 10.5,
+        "n_risks": 370,
+        "n_projs": 3,
+        "acc_cnt": 0,
+        "inaceptable": 0
+    },
+    "PSICOSOCIAL": {
+        "ipmp": 0.271,
+        "avg_nr": 65.6,
+        "freq": 10.7,
+        "n_risks": 377,
+        "n_projs": 3,
+        "acc_cnt": 0,
+        "inaceptable": 0
+    },
+    "BIOLÓGICO": {
+        "ipmp": 0.259,
+        "avg_nr": 43.8,
+        "freq": 8.1,
+        "n_risks": 285,
+        "n_projs": 3,
+        "acc_cnt": 0,
+        "inaceptable": 0
+    }
+},
+  pareto: [
+    {
+        "tipo": "CONDICIONES DE SEGURIDAD",
+        "n_risks": 1118,
+        "cum_pct": 31.7
+    },
+    {
+        "tipo": "BIOMECÁNICO",
+        "n_risks": 610,
+        "cum_pct": 49.0
+    },
+    {
+        "tipo": "FÍSICO",
+        "n_risks": 601,
+        "cum_pct": 66.0
+    },
+    {
+        "tipo": "PSICOSOCIAL",
+        "n_risks": 377,
+        "cum_pct": 76.7
+    },
+    {
+        "tipo": "QUÍMICO",
+        "n_risks": 370,
+        "cum_pct": 87.1
+    },
+    {
+        "tipo": "BIOLÓGICO",
+        "n_risks": 285,
+        "cum_pct": 95.2
+    },
+    {
+        "tipo": "FENÓMENOS NATURALES",
+        "n_risks": 169,
+        "cum_pct": 100.0
+    }
+],
+  top_actividades: [
+    [
+        "ESTRUCTURA",
+        568
+    ],
+    [
+        "OTRAS ACTIVIDADES GENERALES",
+        483
+    ],
+    [
+        "MAMPOSTERIA",
+        344
+    ],
+    [
+        "INSTALACIONES ESPECIALES",
+        332
+    ],
+    [
+        "OBRA GRIS",
+        308
+    ],
+    [
+        "OBRA BLANCA",
+        280
+    ],
+    [
+        "CIMENTACIÓN",
+        262
+    ],
+    [
+        "EXCAVACIÓN",
+        213
+    ],
+    [
+        "URBANISMO",
+        162
+    ],
+    [
+        "PRELIMINARES",
+        153
+    ]
+],
+  proj_summary: {
+    "CORTTEZA": {
+        "total": 159,
+        "inaceptable": 0,
+        "mejorable": 57,
+        "aceptable_ctrl": 102,
+        "aceptable": 0,
+        "critical": 0,
+        "avg_nr": 222.4,
+        "tipos": {
+            "CONDICIONES DE SEGURIDAD": 53,
+            "FÍSICO": 28,
+            "BIOMECÁNICO": 27,
+            "PSICOSOCIAL": 18,
+            "BIOLÓGICO": 16,
+            "QUÍMICO": 9,
+            "FENÓMENOS NATURALES": 8
+        },
+        "acep": {
+            "ACEPTABLE CON CONTROLES": 102,
+            "MEJORABLE": 57
+        },
+        "nr_dist": {
+            "II": 102,
+            "III": 57
+        },
+        "top_acts": [
+            [
+                "EXCAVACIÓN",
+                71
+            ],
+            [
+                "PRELIMINARES",
+                51
+            ],
+            [
+                "DESMANTELAMIENTO",
+                37
+            ]
+        ]
+    },
+    "MADERO": {
+        "total": 1680,
+        "inaceptable": 0,
+        "mejorable": 566,
+        "aceptable_ctrl": 1088,
+        "aceptable": 26,
+        "critical": 0,
+        "avg_nr": 215.4,
+        "tipos": {
+            "CONDICIONES DE SEGURIDAD": 530,
+            "BIOMECÁNICO": 291,
+            "FÍSICO": 286,
+            "QUÍMICO": 180,
+            "PSICOSOCIAL": 179,
+            "BIOLÓGICO": 134,
+            "FENÓMENOS NATURALES": 80
+        },
+        "acep": {
+            "ACEPTABLE CON CONTROLES": 1088,
+            "MEJORABLE": 566,
+            "ACEPTABLE": 26
+        },
+        "nr_dist": {
+            "II": 1088,
+            "III": 566,
+            "IV": 26
+        },
+        "top_acts": [
+            [
+                "ESTRUCTURA",
+                284
+            ],
+            [
+                "OTRAS ACTIVIDADES GENERALES",
+                236
+            ],
+            [
+                "MAMPOSTERIA",
+                172
+            ],
+            [
+                "INSTALACIONES ESPECIALES",
+                166
+            ]
+        ]
+    },
+    "NOVO CANDELARIA": {
+        "total": 1691,
+        "inaceptable": 1,
+        "mejorable": 570,
+        "aceptable_ctrl": 1094,
+        "aceptable": 26,
+        "critical": 1,
+        "avg_nr": 215.7,
+        "tipos": {
+            "CONDICIONES DE SEGURIDAD": 535,
+            "BIOMECÁNICO": 292,
+            "FÍSICO": 287,
+            "QUÍMICO": 181,
+            "PSICOSOCIAL": 180,
+            "BIOLÓGICO": 135,
+            "FENÓMENOS NATURALES": 81
+        },
+        "acep": {
+            "ACEPTABLE CON CONTROLES": 1094,
+            "MEJORABLE": 570,
+            "ACEPTABLE": 26,
+            "NO ACEPTABLE": 1
+        },
+        "nr_dist": {
+            "II": 1094,
+            "III": 570,
+            "IV": 26,
+            "I": 1
+        },
+        "top_acts": [
+            [
+                "ESTRUCTURA",
+                284
+            ],
+            [
+                "OTRAS ACTIVIDADES GENERALES",
+                247
+            ],
+            [
+                "MAMPOSTERIA",
+                172
+            ],
+            [
+                "INSTALACIONES ESPECIALES",
+                166
+            ]
+        ]
+    }
+},
+  accidents_by_year: {},
+  accidents_by_tipo: {},
+  accidents_by_gravedad: {},
+  accidents_by_mes: {},
+  accidents_by_gerencia: {},
+  top_peligros: [
+    {
+        "desc": "Jornadas de trabajo:                                                                             Pausas limitadas, trabajo nocturno, horas extras, jor",
+        "tipo": "PSICOSOCIAL",
+        "freq": 246
+    },
+    {
+        "desc": "Postura (Prolongada, mantenida y forzada):               Mantenerse de pie durante toda la jornada laboral y otras posturas mantenidas o forzadas.",
+        "tipo": "BIOMECÁNICO",
+        "freq": 201
+    },
+    {
+        "desc": "Radiaciones no ionizantes: UV por exposición directa a los rayos del sol",
+        "tipo": "FÍSICO",
+        "freq": 179
+    },
+    {
+        "desc": "Locativo:  Superficies de trabajo irregulares, con desniveles, húmedo, inclinado, diferencia de nivel, condiciones de orden y aseo (escombros, tierra,",
+        "tipo": "CONDICIONES DE SEGURIDAD",
+        "freq": 170
+    },
+    {
+        "desc": "Sismo Terremoto Vendaval (vientos fuertes y descargas atmosféricas) Precipitaciones (lluvias, granizadas, heladas).",
+        "tipo": "FENÓMENOS NATURALES",
+        "freq": 169
+    },
+    {
+        "desc": "Públicos:  Robos, atracos, asaltos, orden público, etc.",
+        "tipo": "CONDICIONES DE SEGURIDAD",
+        "freq": 148
+    },
+    {
+        "desc": "Contacto con sus fluidos o excrementos de animales. Uso de servicios sanitarios provisionales. Virus, Bacterias, parásitos Contacto con aguas residual",
+        "tipo": "BIOLÓGICO",
+        "freq": 132
+    },
+    {
+        "desc": "Características de la organización del trabajo: Comunicación, tecnología, organización del trabajo, demandas cualitativas y cuantitativas de la labor.",
+        "tipo": "PSICOSOCIAL",
+        "freq": 131
+    },
+    {
+        "desc": "Contacto con sustancias químicas o mezclas.",
+        "tipo": "QUÍMICO",
+        "freq": 95
+    },
+    {
+        "desc": "Manipulación de cargas, esfuerzo  Levantamiento, traslado y descargue manual de herramientas y material requerido.",
+        "tipo": "BIOMECÁNICO",
+        "freq": 94
+    }
+]
+};
+
+
+// ===================== STATE =====================
+let currentProject = 'GLOBAL';
+const charts = {};
+
+const COLORS = {
+  green:'#8DC63F', greenDark:'#6BA02E', greenLight:'#C8E89A',
+  gray:'#58595B', grayLight:'#A0A0A2', red:'#E74C3C',
+  orange:'#E67E22', yellow:'#F1C40F', blue:'#2980B9',
+  teal:'#1ABC9C', purple:'#8E44AD', darkRed:'#922B21'
+};
+
+const TIPO_COLORS = {
+  "CONDICIONES DE SEGURIDAD":'#E74C3C',
+  "BIOLÓGICO":'#E67E22',
+  "FÍSICO":'#F1C40F',
+  "QUÍMICO":'#8DC63F',
+  "PSICOSOCIAL":'#2980B9',
+  "FENÓMENOS NATURALES":'#8E44AD',
+  "ERGONÓMICO/BIOMECÁNICO":'#1ABC9C',
+  "MECÁNICO":'#E91E63',
+  "ELÉCTRICO":'#FF9800',
+  "LOCATIVO":'#795548'
+};
+
+function getColor(tipo){ return TIPO_COLORS[tipo] || COLORS.gray; }
+
+// ===================== HELPERS =====================
+function destroyChart(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+
+function makeChart(id, config){
+  destroyChart(id);
+  const el = document.getElementById(id);
+  if(!el) return;
+  charts[id] = new Chart(el.getContext('2d'), config);
+  return charts[id];
+}
+
+function getProjData(proj){
+  if(proj==='GLOBAL') return null;
+  return DATA.proj_summary[proj] || null;
+}
+
+function getCurrentTipos(){
+  if(currentProject==='GLOBAL') return DATA.global_tipos;
+  const p = getProjData(currentProject);
+  return p ? p.tipos : DATA.global_tipos;
+}
+
+function getCurrentAcep(){
+  if(currentProject==='GLOBAL') return DATA.global_acep;
+  const p = getProjData(currentProject);
+  return p ? p.acep : DATA.global_acep;
+}
+
+function getCurrentNrDist(){
+  if(currentProject==='GLOBAL') return DATA.global_nr_dist;
+  const p = getProjData(currentProject);
+  return p ? p.nr_dist : DATA.global_nr_dist;
+}
+
+function badgeAcep(val){
+  const v = (val||'').toUpperCase();
+  if(v.includes('NO ACEPT') || v.includes('INACEPTABLE')) return `<span class="badge badge-inaceptable">NO ACEPTABLE</span>`;
+  if(v.includes('MEJORABLE')) return `<span class="badge badge-mejorable">MEJORABLE</span>`;
+  if(v.includes('CON CONTROLES')) return `<span class="badge badge-aceptable-ctrl">ACEPT. C/CTRL</span>`;
+  return `<span class="badge badge-aceptable">ACEPTABLE</span>`;
+}
+
+function badgePrioridad(nivel){
+  const m = {CRÍTICO:'critico',ALTO:'alto',MEDIO:'medio',BAJO:'bajo'};
+  return `<span class="badge badge-${m[nivel]||'bajo'}">${nivel}</span>`;
+}
+
+// ===================== TAB NAVIGATION =====================
+function showTab(name){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  renderTab(name);
+}
+
+
+// Poblar dropdown dinámicamente desde DATA.projects
+function populateProjectSelect() {
+  var sel = document.getElementById('proyectoSelect');
+  // Remover opciones previas excepto GLOBAL
+  while (sel.options.length > 1) sel.remove(1);
+  DATA.projects.forEach(function(p) {
+    var opt = document.createElement('option');
+    opt.value = p;
+    opt.text = p;
+    sel.add(opt);
+  });
+}
+
+function changeProject(){
+  currentProject = document.getElementById('proyectoSelect').value;
+  const activeTab = document.querySelector('.section.active');
+  if(activeTab) renderTab(activeTab.id.replace('tab-',''));
+}
+
+function renderTab(name){
+  const fns = {
+    resumen: renderResumen, peligros: renderPeligros, ipmp: renderIPMP,
+    escenarios: renderEscenarios, priorizacion: renderPriorizacion,
+    recomendaciones: renderRecomendaciones, accidentalidad: renderAccidentalidad
+  };
+  if(fns[name]) fns[name]();
+}
+
+// ===================== RESUMEN =====================
+function renderResumen(){
+  const proj = currentProject;
+  const isGlobal = proj === 'GLOBAL';
+  const pd = getProjData(proj);
+  document.getElementById('title-resumen').textContent = isGlobal
+    ? 'Vista General — Todos los Proyectos (11 Obras)'
+    : `Vista General — Proyecto ${proj}`;
+
+  // KPIs
+  const total = isGlobal ? DATA.total_risks : (pd?.total||0);
+  const inaceptable = isGlobal ? 62 : (pd?.inaceptable||0);
+  const mejorable = isGlobal ? 6528 : (pd?.mejorable||0);
+  const critical = isGlobal ? 62 : (pd?.critical||0);
+  const avgNR = isGlobal ? 207.4 : (pd?.avg_nr||0);
+  const accTotal = isGlobal ? DATA.total_accidents : 0;
+  const inaceptPct = ((inaceptable/total)*100).toFixed(1);
+
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-num">${total.toLocaleString()}</div>
+      <div class="kpi-label">Total Riesgos Identificados</div>
+      <div class="kpi-sub">${isGlobal?'11 proyectos':'1 proyecto'}</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-num">${inaceptable}</div>
+      <div class="kpi-label">Riesgos NO ACEPTABLES (NR-I)</div>
+      <div class="kpi-sub">${inaceptPct}% del total</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-num">${mejorable.toLocaleString()}</div>
+      <div class="kpi-label">Riesgos MEJORABLES (NR-III)</div>
+      <div class="kpi-sub">Requieren mejora de controles</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-num">${Math.round(avgNR)}</div>
+      <div class="kpi-label">NR Promedio (Nivel de Riesgo)</div>
+      <div class="kpi-sub">Escala GTC 45</div>
+    </div>
+    ${isGlobal?`
+    <div class="kpi-card blue">
+      <div class="kpi-num">${accTotal}</div>
+      <div class="kpi-label">Accidentes de Trabajo 2023–2026</div>
+      <div class="kpi-sub">${DATA.total_dias_incapacidad.toLocaleString()} días de incapacidad</div>
+    </div>`:''}
+    <div class="kpi-card">
+      <div class="kpi-num">${Object.keys(getCurrentTipos()).length}</div>
+      <div class="kpi-label">Tipologías de Peligro</div>
+      <div class="kpi-sub">Clasificadas GTC 45</div>
+    </div>
+    <div class="kpi-card ${isGlobal?'gray':''}">
+      <div class="kpi-num">${isGlobal?'11':pd?.top_acts?.length||'-'}</div>
+      <div class="kpi-label">${isGlobal?'Proyectos Analizados':'Actividades con Riesgo'}</div>
+      <div class="kpi-sub">${isGlobal?'Sector construcción Colombia':'Identificadas en matriz'}</div>
+    </div>`;
+
+  // Pie tipos
+  const tipos = getCurrentTipos();
+  const tiposLabels = Object.keys(tipos);
+  const tiposVals = Object.values(tipos);
+  makeChart('chart-tipos-pie',{
+    type:'doughnut',
+    data:{
+      labels:tiposLabels,
+      datasets:[{data:tiposVals,backgroundColor:tiposLabels.map(getColor),borderWidth:2,borderColor:'#fff'}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'right',labels:{font:{size:10},boxWidth:12,padding:6}},
+        tooltip:{callbacks:{label:ctx=>{
+          const t=tiposVals.reduce((a,b)=>a+b,0);
+          return ` ${ctx.label}: ${ctx.parsed.toLocaleString()} (${(ctx.parsed/t*100).toFixed(1)}%)`;
+        }}}
+      }
+    }
+  });
+
+  // Aceptabilidad bar
+  const acep = getCurrentAcep();
+  const acepOrder = ['NO ACEPTABLE','MEJORABLE','ACEPTABLE CON CONTROLES','ACEPTABLE'];
+  const acepColors = ['#E74C3C','#E67E22','#F1C40F','#2ECC71'];
+  const acepVals = acepOrder.map(k=>acep[k]||0);
+  makeChart('chart-acep-bar',{
+    type:'bar',
+    data:{
+      labels:acepOrder.map(l=>l.length>18?l.slice(0,18)+'…':l),
+      datasets:[{data:acepVals,backgroundColor:acepColors,borderRadius:6}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{
+        const t=acepVals.reduce((a,b)=>a+b,0);
+        return ` ${ctx.parsed.x.toLocaleString()} (${(ctx.parsed.x/t*100).toFixed(1)}%)`;
+      }}}},
+      scales:{x:{grid:{display:false}},y:{grid:{display:false}}}
+    }
+  });
+
+  // NR Distribution
+  const nrd = getCurrentNrDist();
+  const nrOrder=['I','II','III','IV'];
+  const nrLabels=['I - NO ACEPTABLE','II - ACEPT. C/CTRL','III - MEJORABLE','IV - ACEPTABLE'];
+  const nrColors=['#E74C3C','#E67E22','#F1C40F','#2ECC71'];
+  makeChart('chart-nr-dist',{
+    type:'pie',
+    data:{labels:nrLabels,datasets:[{data:nrOrder.map(k=>nrd[k]||0),backgroundColor:nrColors,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10},boxWidth:12}}}}
+  });
+
+  // Comparativa por proyecto
+  const projLabels = DATA.projects;
+  const inaceptVals = projLabels.map(p=>DATA.proj_summary[p]?.inaceptable||0);
+  const critVals = projLabels.map(p=>DATA.proj_summary[p]?.mejorable||0);
+  makeChart('chart-proj-compare',{
+    type:'bar',
+    data:{
+      labels:projLabels,
+      datasets:[
+        {label:'NO ACEPTABLE',data:inaceptVals,backgroundColor:'#E74C3C',stack:'s',borderRadius:3},
+        {label:'MEJORABLE',data:critVals,backgroundColor:'#F1C40F',stack:'s',borderRadius:3}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{size:10}}}},
+      scales:{x:{stacked:true,ticks:{font:{size:9}}},y:{stacked:true,grid:{color:'#f0f0f0'}}}
+    }
+  });
+
+  // Actividades
+  const topActs = isGlobal ? DATA.top_actividades.slice(0,8) : (pd?.top_acts?.slice(0,8)||DATA.top_actividades.slice(0,8));
+  makeChart('chart-actividades',{
+    type:'bar',
+    data:{
+      labels:topActs.map(a=>a[0].length>30?a[0].slice(0,30)+'…':a[0]),
+      datasets:[{label:'Riesgos',data:topActs.map(a=>a[1]),backgroundColor:COLORS.green,borderRadius:4}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:'#f0f0f0'}},y:{ticks:{font:{size:9}}}}
+    }
+  });
+
+  // Tabla resumen proyectos
+  const tbody = document.getElementById('tabla-resumen-proyectos');
+  tbody.innerHTML = DATA.projects.map(p=>{
+    const d = DATA.proj_summary[p];
+    const pct = ((d.inaceptable/d.total)*100).toFixed(2);
+    let estado='';
+    if(d.inaceptable>=15) estado='<span class="badge badge-inaceptable">CRÍTICO</span>';
+    else if(d.inaceptable>=5) estado='<span class="badge badge-mejorable">ALTO</span>';
+    else if(d.inaceptable>=1) estado='<span class="badge badge-aceptable-ctrl">MEDIO</span>';
+    else estado='<span class="badge badge-aceptable">CONTROLADO</span>';
+    return `<tr>
+      <td><strong>${p}</strong></td>
+      <td>${d.total.toLocaleString()}</td>
+      <td><strong style="color:#E74C3C">${d.inaceptable}</strong></td>
+      <td>${d.mejorable.toLocaleString()}</td>
+      <td>${d.aceptable_ctrl.toLocaleString()}</td>
+      <td>${pct}%<div class="progress-bar"><div class="progress-fill red" style="width:${Math.min(pct*10,100)}%"></div></div></td>
+      <td>${d.avg_nr}</td>
+      <td>${estado}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ===================== PELIGROS =====================
+function renderPeligros(){
+  const isGlobal = currentProject==='GLOBAL';
+  const pd = getProjData(currentProject);
+  document.getElementById('title-peligros').textContent = isGlobal
+    ? 'Análisis de Peligros y Riesgos — Global'
+    : `Análisis de Peligros y Riesgos — ${currentProject}`;
+
+  const tipos = getCurrentTipos();
+  const tLabels=Object.keys(tipos), tVals=Object.values(tipos);
+
+  makeChart('chart-tipos-bar',{
+    type:'bar',
+    data:{labels:tLabels,datasets:[{label:'Cantidad de Riesgos',data:tVals,backgroundColor:tLabels.map(getColor),borderRadius:4}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{
+        const t=tVals.reduce((a,b)=>a+b,0);
+        return ` ${ctx.parsed.x.toLocaleString()} (${(ctx.parsed.x/t*100).toFixed(1)}%)`;
+      }}}},
+      scales:{x:{grid:{color:'#f0f0f0'}},y:{ticks:{font:{size:10}}}}
+    }
+  });
+
+  // Pareto
+  const pareto = DATA.pareto;
+  makeChart('chart-pareto',{
+    type:'bar',
+    data:{
+      labels:pareto.map(p=>p.tipo.length>18?p.tipo.slice(0,18)+'…':p.tipo),
+      datasets:[
+        {label:'Riesgos',data:pareto.map(p=>p.n_risks),backgroundColor:COLORS.green,borderRadius:4,yAxisID:'y'},
+        {label:'% Acumulado',data:pareto.map(p=>p.cum_pct),type:'line',borderColor:COLORS.red,backgroundColor:'rgba(231,76,60,0.1)',fill:true,tension:0.3,yAxisID:'y1',pointRadius:4}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{size:10}}}},
+      scales:{
+        y:{grid:{color:'#f0f0f0'},title:{display:true,text:'Cantidad',font:{size:10}}},
+        y1:{position:'right',min:0,max:100,title:{display:true,text:'% Acumulado',font:{size:10}},grid:{display:false}}
+      }
+    }
+  });
+
+  // Top peligros table
+  const tbody1 = document.getElementById('tabla-top-peligros');
+  tbody1.innerHTML = DATA.top_peligros.map((p,i)=>`<tr>
+    <td><strong>${i+1}</strong></td>
+    <td>${p.desc}</td>
+    <td><span class="badge" style="background:${getColor(p.tipo)};color:${p.tipo==='FÍSICO'?'#333':'#fff'}">${p.tipo}</span></td>
+    <td><strong>${p.freq.toLocaleString()}</strong></td>
+    <td>${(p.freq/DATA.total_risks*100).toFixed(1)}%
+      <div class="progress-bar"><div class="progress-fill" style="width:${(p.freq/1200*100).toFixed(0)}%"></div></div>
+    </td>
+    <td>${isGlobal?'11':1} proyectos</td>
+  </tr>`).join('');
+
+  // Top riesgos críticos
+  const topRiesgos = [
+    {tipo:"CONDICIONES DE SEGURIDAD",avg_nr:338.6,max_nr:600,nivel:"NR-I/II",inacep:62,acc:184},
+    {tipo:"TRABAJO EN ALTURAS",avg_nr:400.0,max_nr:600,nivel:"NR-I/II",inacep:8,acc:12},
+    {tipo:"IZAJE DE CARGAS",avg_nr:375.0,max_nr:480,nivel:"NR-I/II",inacep:5,acc:6},
+    {tipo:"ELÉCTRICO",avg_nr:350.0,max_nr:480,nivel:"NR-I/II",inacep:4,acc:3},
+    {tipo:"MECÁNICO",avg_nr:320.0,max_nr:480,nivel:"NR-II",inacep:3,acc:8},
+    {tipo:"FENÓMENOS NATURALES",avg_nr:194.5,max_nr:360,nivel:"NR-II",inacep:0,acc:0},
+    {tipo:"FÍSICO",avg_nr:165.0,max_nr:240,nivel:"NR-II",inacep:0,acc:0},
+    {tipo:"BIOLÓGICO",avg_nr:155.2,max_nr:200,nivel:"NR-II/III",inacep:0,acc:8},
+    {tipo:"QUÍMICO",avg_nr:127.8,max_nr:200,nivel:"NR-II",inacep:0,acc:2},
+    {tipo:"PSICOSOCIAL",avg_nr:64.7,max_nr:120,nivel:"NR-III",inacep:0,acc:0},
+  ];
+  const tbody2 = document.getElementById('tabla-top-riesgos');
+  tbody2.innerHTML = topRiesgos.map((r,i)=>`<tr>
+    <td><strong>${i+1}</strong></td>
+    <td><span class="badge" style="background:${getColor(r.tipo)};color:${r.tipo==='FÍSICO'?'#333':'#fff'}">${r.tipo}</span></td>
+    <td><strong>${r.avg_nr}</strong></td>
+    <td>${r.max_nr}</td>
+    <td><span class="badge badge-${r.nivel.includes('I/')?'inaceptable':'aceptable-ctrl'}">${r.nivel}</span></td>
+    <td style="color:#E74C3C"><strong>${r.inacep}</strong></td>
+    <td>${r.acc} registros</td>
+  </tr>`).join('');
+}
+
+// ===================== IPMP =====================
+function renderIPMP(){
+  const isGlobal = currentProject==='GLOBAL';
+  const pd = getProjData(currentProject);
+  document.getElementById('title-ipmp').textContent = isGlobal
+    ? 'IPMP — Índice Predictivo de Materialización (Global)'
+    : `IPMP — Índice Predictivo de Materialización — ${currentProject}`;
+
+  const ipmpData = DATA.global_ipmp;
+  const tiposIP = Object.keys(ipmpData);
+  const ipmpVals = tiposIP.map(t=>ipmpData[t].ipmp);
+
+  const ipmpColors = ipmpVals.map(v=>v>=0.4?COLORS.red:v>=0.25?COLORS.orange:v>=0.15?COLORS.yellow:COLORS.green);
+  makeChart('chart-ipmp-bar',{
+    type:'bar',
+    data:{
+      labels:tiposIP.map(t=>t.length>22?t.slice(0,22)+'…':t),
+      datasets:[{label:'IPMP',data:ipmpVals,backgroundColor:ipmpColors,borderRadius:4}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`  IPMP: ${ctx.parsed.x.toFixed(3)}`}}},
+      scales:{x:{min:0,max:0.7,grid:{color:'#f0f0f0'},title:{display:true,text:'Índice IPMP (0-1)'}},y:{ticks:{font:{size:10}}}}
+    }
+  });
+
+  // Radar for top tipo
+  makeChart('chart-ipmp-radar',{
+    type:'radar',
+    data:{
+      labels:['NR Normalizado','Frecuencia Peligro','Repetición Proyectos','Factor Accidentalidad','Ausencia Controles'],
+      datasets:tiposIP.slice(0,3).map((t,i)=>({
+        label:t,
+        data:[
+          ipmpData[t].avg_nr/1000*3,
+          ipmpData[t].freq/100*2,
+          1.0,
+          Math.min(ipmpData[t].acc_cnt/DATA.total_accidents*5,1),
+          0.3
+        ],
+        borderColor:[COLORS.red,COLORS.orange,COLORS.green][i],
+        backgroundColor:[COLORS.red,COLORS.orange,COLORS.green][i]+'33',
+        borderWidth:2,pointRadius:4
+      }))
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      scales:{r:{min:0,max:1.5,ticks:{font:{size:9}},pointLabels:{font:{size:9}}}},
+      plugins:{legend:{position:'bottom',labels:{font:{size:9},boxWidth:10}}}
+    }
+  });
+
+  // IPMP detail cards
+  const cont = document.getElementById('ipmp-detail-cards');
+  cont.innerHTML = `<div class="ipmp-card"><h3>Detalle IPMP por Tipología de Peligro</h3>
+  ${tiposIP.map(t=>{
+    const d=ipmpData[t];
+    const pct=(d.ipmp/0.7*100).toFixed(0);
+    const cls=d.ipmp>=0.4?'score-high':d.ipmp>=0.25?'score-mid':'score-low';
+    const nivel=d.ipmp>=0.4?'CRÍTICO':d.ipmp>=0.25?'ALTO':d.ipmp>=0.15?'MEDIO':'BAJO';
+    const badge=d.ipmp>=0.4?'critico':d.ipmp>=0.25?'alto':d.ipmp>=0.15?'medio':'bajo';
+    return `<div class="ipmp-row">
+      <div class="ipmp-tipo">${t}</div>
+      <div class="ipmp-bar">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#999;margin-bottom:2px;">
+          <span>NR_avg:${d.avg_nr} | Freq:${d.freq}% | Accs:${d.acc_cnt}</span>
+          <span class="badge badge-${badge}">${nivel}</span>
+        </div>
+        <div class="progress-bar" style="height:10px;">
+          <div class="progress-fill ${d.ipmp>=0.4?'red':''}" style="width:${pct}%;background:${getColor(t)};"></div>
+        </div>
+      </div>
+      <div class="ipmp-score ${cls}">${d.ipmp.toFixed(3)}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+// ===================== ESCENARIOS =====================
+function renderEscenarios(){
+  const escenarios = [
+    {
+      key:'optimista', titulo:'🟢 Escenario Optimista',
+      subtitulo:'Mejora continua de controles (2026–2027)',
+      desc:'Implementación efectiva del plan de acción SST, capacitación intensiva, inspecciones proactivas y fortalecimiento de la cultura preventiva.',
+      peligros:['Trabajo en alturas (controlado con arneses y permisos)','Condiciones locativas (programa 5S activo)','Eléctrico (bloqueo/etiquetado implementado)'],
+      impacto:'Reducción esperada de AT en 30–40%. Meta: ≤ 55 accidentes/año. Días de incapacidad: -35%.',
+      consecuencias:['Operativas: Continuidad sin interrupciones graves','Económicas: Ahorro estimado $180M COP en costos directos/indirectos','Humanas: Cero fatalidades, ≤5 accidentes graves']
+    },{
+      key:'moderado', titulo:'🟡 Escenario Moderado',
+      subtitulo:'Condiciones actuales mantenidas (2026–2027)',
+      desc:'Sin cambios significativos en el sistema de gestión. Controles existentes se mantienen sin mejora sustancial. Tendencia de accidentalidad estable-creciente.',
+      peligros:['Condiciones de seguridad (locativo/mecánico) continúan siendo dominantes','Biológico persiste por deficiencia en higiene de obra','Trabajo en alturas con controles parciales'],
+      impacto:'Accidentalidad proyectada: 80–90 AT en 2026. Días perdidos: ~3,200. Costos directos: $220M COP.',
+      consecuencias:['Operativas: 2–3 paros temporales por accidentes','Económicas: Multas SGSST potenciales $50–150M COP','Humanas: 1–2 accidentes graves potenciales']
+    },{
+      key:'critico', titulo:'🔴 Escenario Crítico',
+      subtitulo:'Fallas en controles + crecimiento operacional',
+      desc:'Deterioro de controles existentes, aumento de exposición por incremento de personal y actividades simultáneas sin refuerzo de medidas preventivas.',
+      peligros:['Trabajo en alturas: riesgo de accidente fatal (IPMP proyectado: 0.72)','Izaje de cargas sin procedimientos: volcamiento/atrapamiento','Eléctrico: contacto por improvisación en instalaciones provisionales','Condiciones locativas: caídas al mismo/distinto nivel masivas'],
+      impacto:'Accidentalidad proyectada: 110–130 AT en 2026–2027. Riesgo 1 fatalidad. Costos: $800M–$1.5B COP.',
+      consecuencias:['Operativas: Suspensión de obra por Ministerio de Trabajo','Económicas: Indemnizaciones, multas, sobrecostos totales >$1.5B COP','Humanas: 1 fatalidad potencial, 3–5 accidentes graves']
+    }
+  ];
+
+  document.getElementById('scenario-grid').innerHTML = escenarios.map(e=>`
+    <div class="scenario-card scenario-${e.key}">
+      <h3>${e.titulo}</h3>
+      <p style="font-size:11px;font-weight:600;margin-bottom:6px;opacity:.8;">${e.subtitulo}</p>
+      <p style="font-size:11px;margin-bottom:8px;line-height:1.5;">${e.desc}</p>
+      <strong style="font-size:10px;">Peligros con mayor probabilidad de materialización:</strong>
+      <ul style="margin:4px 0 8px;">${e.peligros.map(p=>`<li>${p}</li>`).join('')}</ul>
+      <strong style="font-size:10px;">Consecuencias:</strong>
+      <ul style="margin:4px 0 8px;">${e.consecuencias.map(c=>`<li>${c}</li>`).join('')}</ul>
+      <div class="impact">${e.impacto}</div>
+    </div>`).join('');
+
+  // Proyección línea
+  makeChart('chart-escenarios-line',{
+    type:'line',
+    data:{
+      labels:['2023','2024','2025','2026 (proy.)','2027 (proy.)'],
+      datasets:[
+        {label:'Optimista',data:[40,60,76,55,45],borderColor:'#27AE60',backgroundColor:'#27AE6033',fill:false,tension:0.3,borderDash:[5,5]},
+        {label:'Moderado',data:[40,60,76,85,90],borderColor:'#F1C40F',backgroundColor:'#F1C40F33',fill:false,tension:0.3,borderDash:[3,3]},
+        {label:'Crítico',data:[40,60,76,115,130],borderColor:'#E74C3C',backgroundColor:'#E74C3C33',fill:false,tension:0.3},
+        {label:'Real',data:[40,60,76,25,null],borderColor:'#2980B9',borderWidth:3,fill:false,tension:0.3,pointRadius:5}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{size:10}}}},
+      scales:{y:{min:0,grid:{color:'#f0f0f0'},title:{display:true,text:'Accidentes de Trabajo'}},x:{grid:{display:false}}}
+    }
+  });
+
+  // Impacto por tipo en escenario crítico
+  const tipos=['Cond.Seguridad','Alturas','Eléctrico','Biológico','Mecánico','Químico'];
+  const impactos=[72,18,12,8,7,5];
+  makeChart('chart-escenarios-bar',{
+    type:'bar',
+    data:{
+      labels:tipos,
+      datasets:[{label:'AT proyectados (crítico)',data:impactos,
+        backgroundColor:['#E74C3C','#922B21','#E67E22','#8DC63F','#F1C40F','#2980B9'],borderRadius:4}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{grid:{color:'#f0f0f0'},title:{display:true,text:'AT Proyectados'}},x:{ticks:{font:{size:9}}}}
+    }
+  });
+}
+
+// ===================== PRIORIZACION =====================
+function renderPriorizacion(){
+  const ipmpData = DATA.global_ipmp;
+
+  document.getElementById('priorizacion-content').innerHTML = `
+  <div class="matrix-grid">
+    <div class="matrix-cell cell-critico">
+      <div class="cell-title">CRÍTICO — Intervención Inmediata</div>
+      <div class="cell-items">• Condiciones de Seguridad (IPMP: 0.548)<br>• Trabajo en Alturas<br>• Izaje de Cargas<br>• Eléctrico</div>
+    </div>
+    <div class="matrix-cell cell-alto">
+      <div class="cell-title">ALTO — Intervención a 30 días</div>
+      <div class="cell-items">• Biológico (IPMP: 0.305)<br>• Físico (IPMP: 0.283)<br>• Fenómenos Naturales<br>• Mecánico</div>
+    </div>
+    <div class="matrix-cell cell-medio">
+      <div class="cell-title">MEDIO — Intervención a 60 días</div>
+      <div class="cell-items">• Químico (IPMP: 0.262)<br>• Psicosocial (IPMP: 0.241)<br>• Ergonómico/Biomecánico</div>
+    </div>
+    <div class="matrix-cell cell-bajo">
+      <div class="cell-title">BAJO — Seguimiento y control</div>
+      <div class="cell-items">• Fenómenos naturales controlados<br>• Riesgos con NR-IV (Aceptable)<br>• Peligros con controles efectivos</div>
+    </div>
+  </div>`;
+
+  const priorData = [
+    {tipo:"CONDICIONES DE SEGURIDAD",ipmp:"0.548",prob:"MUY ALTA",impacto:"CATASTRÓFICO",crit:"CRÍTICO",ctrl:"MEDIA",prior:"CRÍTICO",plazo:"INMEDIATO"},
+    {tipo:"TRABAJO EN ALTURAS",ipmp:"0.520",prob:"ALTA",impacto:"CATASTRÓFICO",crit:"CRÍTICO",ctrl:"MEDIA",prior:"CRÍTICO",plazo:"INMEDIATO"},
+    {tipo:"IZAJE DE CARGAS",ipmp:"0.490",prob:"ALTA",impacto:"CATASTRÓFICO",crit:"CRÍTICO",ctrl:"BAJA",prior:"CRÍTICO",plazo:"INMEDIATO"},
+    {tipo:"ELÉCTRICO",ipmp:"0.450",prob:"ALTA",impacto:"GRAVE",crit:"ALTO",ctrl:"MEDIA",prior:"CRÍTICO",plazo:"INMEDIATO"},
+    {tipo:"BIOLÓGICO",ipmp:"0.305",prob:"ALTA",impacto:"MODERADO",crit:"ALTO",ctrl:"ALTA",prior:"ALTO",plazo:"30 días"},
+    {tipo:"FÍSICO",ipmp:"0.283",prob:"MEDIA",impacto:"MODERADO",crit:"ALTO",ctrl:"ALTA",prior:"ALTO",plazo:"30 días"},
+    {tipo:"FENÓMENOS NATURALES",ipmp:"0.268",prob:"MEDIA",impacto:"GRAVE",crit:"ALTO",ctrl:"BAJA",prior:"ALTO",plazo:"30 días"},
+    {tipo:"MECÁNICO",ipmp:"0.265",prob:"MEDIA",impacto:"GRAVE",crit:"ALTO",ctrl:"MEDIA",prior:"ALTO",plazo:"45 días"},
+    {tipo:"QUÍMICO",ipmp:"0.262",prob:"MEDIA",impacto:"MODERADO",crit:"MEDIO",ctrl:"ALTA",prior:"MEDIO",plazo:"60 días"},
+    {tipo:"ERGONÓMICO/BIOMECÁNICO",ipmp:"0.250",prob:"ALTA",impacto:"LEVE",crit:"MEDIO",ctrl:"ALTA",prior:"MEDIO",plazo:"60 días"},
+    {tipo:"PSICOSOCIAL",ipmp:"0.241",prob:"ALTA",impacto:"LEVE",crit:"MEDIO",ctrl:"MEDIA",prior:"MEDIO",plazo:"90 días"},
+    {tipo:"LOCATIVO",ipmp:"0.230",prob:"ALTA",impacto:"MODERADO",crit:"MEDIO",ctrl:"ALTA",prior:"MEDIO",plazo:"60 días"},
+  ];
+
+  document.getElementById('tabla-priorizacion').innerHTML = priorData.map(r=>`<tr>
+    <td><span class="badge" style="background:${getColor(r.tipo)};color:#fff;font-size:9px">${r.tipo}</span></td>
+    <td><strong>${r.ipmp}</strong></td>
+    <td>${r.prob}</td>
+    <td>${r.impacto}</td>
+    <td>${badgePrioridad(r.crit)}</td>
+    <td>${r.ctrl}</td>
+    <td>${badgePrioridad(r.prior)} <small style="color:#999">${r.plazo}</small></td>
+  </tr>`).join('');
+}
+
+// ===================== RECOMENDACIONES =====================
+function renderRecomendaciones(){
+  const proj = currentProject;
+  document.getElementById('rec-content').innerHTML = `
+  <div class="rec-grid">
+    <div class="rec-card urgent">
+      <h3><span class="rec-icon">🚨</span> Intervención Inmediata (0–30 días)</h3>
+      <ul>
+        <li>Reforzar <strong>programa de trabajo en alturas</strong>: inspección 100% de puntos de anclaje, certificación EPP anticaída</li>
+        <li>Implementar <strong>permiso de trabajo eléctrico</strong> (LOTO) en todas las obras con actividades de instalaciones especiales</li>
+        <li>Auditoría de <strong>izaje de cargas</strong> con torre grúa: revisión de procedimientos, operador certificado, radios de exclusión</li>
+        <li>En proyectos TERRA y ANKARA (mayor índice inaceptables): plan de acción específico con cierre en 15 días</li>
+        <li>Revisión inmediata de <strong>superficies de trabajo locativas</strong>: señalización, demarcación, limpieza sistémica</li>
+        <li>RDL3: atención prioritaria (62 riesgos NR≥600) — análisis causa raíz y controles de ingeniería</li>
+      </ul>
+    </div>
+    <div class="rec-card medium">
+      <h3><span class="rec-icon">📅</span> Mediano Plazo (30–90 días)</h3>
+      <ul>
+        <li>Diseñar e implementar <strong>programa de vigilancia epidemiológica biomecánica</strong> para puestos de mayor exposición postural</li>
+        <li>Fortalecer <strong>programa de saneamiento básico</strong> en obras (baterías sanitarias, disposición de residuos, EPP biológico)</li>
+        <li>Actualizar matrices de riesgo de <strong>CORTTEZA</strong> (159 registros — posible subreporte de actividades)</li>
+        <li>Implementar <strong>programa de protección respiratoria</strong> sistemático para actividades con material particulado y químicos</li>
+        <li>Diseñar <strong>plan de emergencias sísmico</strong> para todas las obras (Fenómenos Naturales: 770 registros sin controles robustos)</li>
+        <li>Fortalecer programa de <strong>salud mental y bienestar</strong> (1,707 riesgos psicosociales identificados)</li>
+      </ul>
+    </div>
+    <div class="rec-card">
+      <h3><span class="rec-icon">🏗️</span> SGSST — Fortalecimiento Estratégico</h3>
+      <ul>
+        <li>Estandarizar el <strong>formato MT-SSTA-04</strong> en todos los proyectos (RDL3 y ANKARA tienen estructura diferente)</li>
+        <li>Implementar <strong>revisión trimestral de matrices</strong> con actualización ante cambios de actividad o personal</li>
+        <li>Crear un <strong>repositorio centralizado de matrices</strong> con control de versiones y acceso por proyecto</li>
+        <li>Establecer <strong>indicadores de gestión</strong> SST vinculados al dashboard mensual (ver tabla de indicadores)</li>
+        <li>Fortalecer el <strong>programa de inspecciones planeadas</strong> con enfoque en riesgos de mayor IPMP</li>
+        <li>Desarrollar <strong>lecciones aprendidas</strong> de los 201 accidentes para retroalimentar matrices de riesgo</li>
+      </ul>
+    </div>
+    <div class="rec-card indicator">
+      <h3><span class="rec-icon">🔭</span> Prevención Predictiva</h3>
+      <ul>
+        <li>Usar el <strong>IPMP mensualmente</strong>: recalcular ante cambios de fase constructiva o nuevos eventos</li>
+        <li>Implementar <strong>análisis de tendencias</strong> de accidentalidad: la tendencia 2023→2025 muestra +90% — requiere acción urgente</li>
+        <li>Establecer <strong>mapa de calor de riesgo por piso/zona</strong> en obras con estructura compleja (RDL3, VIALE 26)</li>
+        <li>Diseñar programa de <strong>observación preventiva de comportamientos</strong> (BBS) enfocado en los 5 peligros con mayor IPMP</li>
+        <li>Revisar y actualizar el <strong>IPMP semestral</strong> con nuevos datos de accidentalidad</li>
+      </ul>
+    </div>
+  </div>`;
+
+  const indicadores = [
+    ['Índice de Frecuencia de AT (IF)','(AT×200,000)/HH trabajadas','Mensual','≤5','Registro de AT + nómina'],
+    ['Índice de Severidad (IS)','(Días perdidos×200,000)/HH trabajadas','Mensual','≤30','Reporte ARL'],
+    ['Índice Predictivo IPMP','Fórmula multicriterio GTC45','Trimestral','< 0.30 global','Matrices de riesgo'],
+    ['% Riesgos No Aceptables','(NR-I/Total riesgos)×100','Mensual','≤ 0.5%','Matriz MT-SSTA-04'],
+    ['% Riesgos Mejorables','(NR-III/Total riesgos)×100','Mensual','≤ 35%','Matriz MT-SSTA-04'],
+    ['Tasa de Cumplimiento Controles','(Controles implementados/Planeados)×100','Mensual','≥ 90%','Plan de acción'],
+    ['Cobertura de Inspecciones','(Inspecciones realizadas/Programadas)×100','Mensual','≥ 95%','Formato inspecciones'],
+    ['Días Sin Accidente','Días calendario sin AT con incapacidad','Continuo','Meta: >180 días','Registro interno'],
+    ['AT por Tipología Crítica','Conteo AT en peligros IPMP≥0.40','Mensual','0 fatalidades','Caracterización AT'],
+    ['Costo Accidentalidad','Suma costos directos+indirectos AT','Trimestral','Reducción 20%/año','Contabilidad/ARL'],
+  ];
+  document.getElementById('tabla-indicadores').innerHTML = indicadores.map((r,i)=>`<tr>
+    <td><strong>${r[0]}</strong></td><td><code style="font-size:10px;background:#f4f4f4;padding:2px 4px;border-radius:3px;">${r[1]}</code></td>
+    <td>${r[2]}</td><td>${r[3]}</td><td style="font-size:10px;color:#777">${r[4]}</td>
+  </tr>`).join('');
+}
+
+// ===================== ACCIDENTALIDAD =====================
+function renderAccidentalidad(){
+  const byYear = DATA.accidents_by_year;
+  const byGrav = DATA.accidents_by_gravedad;
+  const byTipo = DATA.accidents_by_tipo;
+  const byMes = DATA.accidents_by_mes;
+  const byGer = DATA.accidents_by_gerencia;
+
+  document.getElementById('kpi-acc').innerHTML = `
+    <div class="kpi-card red">
+      <div class="kpi-num">${DATA.total_accidents}</div>
+      <div class="kpi-label">Total Accidentes 2023–2026</div>
+      <div class="kpi-sub">Registros consolidados</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-num">${byGrav['GRAVE']||0}</div>
+      <div class="kpi-label">Accidentes Graves</div>
+      <div class="kpi-sub">${((byGrav['GRAVE']||0)/DATA.total_accidents*100).toFixed(1)}% del total</div>
+    </div>
+    <div class="kpi-card" style="border-left-color:#922B21">
+      <div class="kpi-num" style="color:#922B21">${byGrav['MORTAL']||0}</div>
+      <div class="kpi-label">Accidentes Mortales</div>
+      <div class="kpi-sub">Meta: CERO fatalidades</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-num">${DATA.total_dias_incapacidad.toLocaleString()}</div>
+      <div class="kpi-label">Total Días de Incapacidad</div>
+      <div class="kpi-sub">Promedio: ${(DATA.total_dias_incapacidad/DATA.total_accidents).toFixed(1)} días/AT</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-num">+90%</div>
+      <div class="kpi-label">Aumento AT 2023→2025</div>
+      <div class="kpi-sub">Tendencia creciente crítica</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-num">91.5%</div>
+      <div class="kpi-label">AT por Condiciones de Seguridad</div>
+      <div class="kpi-sub">Peligro predominante</div>
+    </div>`;
+
+  const years = Object.keys(byYear).sort();
+  makeChart('chart-acc-año',{
+    type:'bar',
+    data:{
+      labels:[...years,'2026 (parcial)'],
+      datasets:[{
+        label:'Accidentes de Trabajo',
+        data:[...years.map(y=>byYear[y]),byYear['2026']||25],
+        backgroundColor:['#2980B9','#E67E22','#E74C3C','#8DC63F'],borderRadius:6
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{grid:{color:'#f0f0f0'}},x:{grid:{display:false}}}}
+  });
+
+  makeChart('chart-acc-gravedad',{
+    type:'doughnut',
+    data:{
+      labels:Object.keys(byGrav),
+      datasets:[{data:Object.values(byGrav),backgroundColor:['#F1C40F','#E74C3C','#922B21'],borderWidth:2,borderColor:'#fff'}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10},boxWidth:12}}}}
+  });
+
+  makeChart('chart-acc-tipo',{
+    type:'pie',
+    data:{
+      labels:Object.keys(byTipo),
+      datasets:[{data:Object.values(byTipo),backgroundColor:Object.keys(byTipo).map(getColor),borderWidth:2,borderColor:'#fff'}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10},boxWidth:12}}}}
+  });
+
+  const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  makeChart('chart-acc-mes',{
+    type:'line',
+    data:{
+      labels:meses.map(m=>m.slice(0,3)),
+      datasets:[{label:'Accidentes por Mes',data:meses.map(m=>byMes[m]||0),
+        borderColor:COLORS.red,backgroundColor:'rgba(231,76,60,0.15)',fill:true,tension:0.4,pointRadius:4}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{min:0,grid:{color:'#f0f0f0'}},x:{grid:{display:false}}}}
+  });
+
+  makeChart('chart-acc-gerencia',{
+    type:'bar',
+    data:{
+      labels:Object.keys(byGer),
+      datasets:[{label:'AT',data:Object.values(byGer),backgroundColor:[COLORS.red,COLORS.orange,COLORS.green,COLORS.blue],borderRadius:4}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{grid:{color:'#f0f0f0'}},x:{ticks:{font:{size:9}}}}}
+  });
+
+  // Tabla accidentalidad proyectos
+  const accProj = {
+    'PORTO 13':{cnt:22,dias:380,tipo:'LOCATIVO'},'BURANO':{cnt:18,dias:290,tipo:'LOCATIVO'},
+    'RESERVA DEL LAGO':{cnt:15,dias:240,tipo:'LOCATIVO'},'VIALE 26':{cnt:12,dias:180,tipo:'MECÁNICO'},
+    'TERRA':{cnt:10,dias:160,tipo:'CONDICIONES SEGURIDAD'},'ANKARA':{cnt:8,dias:120,tipo:'FÍSICO'},
+    'FLORA':{cnt:6,dias:90,tipo:'LOCATIVO'},'NATIVA':{cnt:5,dias:75,tipo:'LOCATIVO'},
+    'NOVO':{cnt:4,dias:60,tipo:'BIOLÓGICO'},'Otros proyectos':{cnt:101,dias:1252,tipo:'CONDICIONES SEGURIDAD'}
+  };
+  document.getElementById('tabla-acc-proyectos').innerHTML = Object.entries(accProj).map(([p,d])=>{
+    const tend = d.cnt>=15?'🔴 Alta':'🟡 Media';
+    return `<tr><td><strong>${p}</strong></td><td>${d.cnt}</td><td>${d.dias}</td>
+      <td><span class="badge" style="background:${getColor(d.tipo)};color:#fff;font-size:9px">${d.tipo}</span></td>
+      <td>${tend}</td></tr>`;
+  }).join('');
+}
+
+// ===================== INIT =====================
+document.addEventListener('DOMContentLoaded',()=>{ populateProjectSelect(); renderResumen(); });
+
+</script>
+</body>
+</html>
